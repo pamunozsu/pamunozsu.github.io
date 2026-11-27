@@ -110,6 +110,42 @@
       font-style: italic;
     }
 
+    .eq-toggle {
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--accent);
+      width: 1.35em;
+      height: 1.35em;
+      padding: 0;
+      margin: 0 2px;
+      font-size: 0.8em;
+      line-height: 1;
+      cursor: pointer;
+      vertical-align: 0.1em;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .eq-toggle:hover, .eq-toggle:focus-visible { border-color: var(--accent); outline: none; }
+    .eq-toggle[aria-expanded="true"] { transform: rotate(90deg); border-color: var(--accent); }
+
+    .eq-panel {
+      max-width: 760px;
+      margin: -8px 0 22px;
+      padding: 16px 20px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+    .eq-panel[hidden] { display: none; }
+    .research-grid > div { min-width: 0; }
+    .eq-panel p { margin: 0 0 10px; }
+    .eq-panel ul { margin: 6px 0 10px; padding-left: 20px; }
+    .eq-panel li { margin-bottom: 4px; }
+    .eq-panel .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; color: var(--text); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
     .research-list {
       margin: 0 0 22px;
       padding-left: 22px;
@@ -708,8 +744,20 @@
       <div class="research-grid">
         <div>
           <p class="lead">
-            Part of the <a href="https://imsc.uni-graz.at/mr-dynamo/projects/idcontrol" target="_blank" rel="noopener noreferrer">IdCONTROL</a> project within the <a href="https://imsc.uni-graz.at/mr-dynamo/" target="_blank" rel="noopener noreferrer">MR-DYNAMO</a> initiative, focuses on parameter identification for the Bloch-Torrey equation, the PDE describing spin magnetization in diffusion MRI, and on numerical methods for evolutionary PDEs, in particular operator splitting and finite element schemes.
+            Part of the <a href="https://imsc.uni-graz.at/mr-dynamo/projects/idcontrol" target="_blank" rel="noopener noreferrer">IdCONTROL</a> project within the <a href="https://imsc.uni-graz.at/mr-dynamo/" target="_blank" rel="noopener noreferrer">MR-DYNAMO</a> initiative, focuses on parameter identification for the Bloch-Torrey equation<button type="button" class="eq-toggle" aria-expanded="false" aria-controls="bt-info" title="What is the Bloch-Torrey equation?">&#9656;</button>, the PDE describing spin magnetization in diffusion MRI, and on numerical methods for evolutionary PDEs, in particular operator splitting and finite element schemes.
           </p>
+          <div id="bt-info" class="eq-panel" hidden>
+            <p>The Bloch-Torrey equation describes the magnetization \(\mathbf M(x,t) = (M_x, M_y, M_z)\) of hydrogen nuclei in tissue during an MRI scan. In its convective form it reads</p>
+            \[ \partial_t \mathbf M + \mathbf v\cdot\nabla \mathbf M = \gamma\, \mathbf M \times \mathbf B(x,t) - \mathcal R(\mathbf M) + \nabla\cdot\big(D\,\nabla \mathbf M\big), \]
+            <p>with the relaxation term</p>
+            \[ \mathcal R(\mathbf M) = \Big(\tfrac{M_x}{T_2},\ \tfrac{M_y}{T_2},\ \tfrac{M_z - M_{eq}}{T_1}\Big). \]
+            <ul>
+              <li>\(\gamma\,\mathbf M\times\mathbf B\): precession in the magnetic field; \(\mathbf B\) contains the radio-frequency pulses and gradients, so the equation is non-autonomous.</li>
+              <li>\(T_1, T_2\): longitudinal and transverse relaxation times; \(M_{eq}\): equilibrium magnetization (proton density).</li>
+              <li>\(D\): diffusion coefficient or tensor; \(\mathbf v\): velocity of the moving spins (flow).</li>
+            </ul>
+            <p>The inverse problem is to recover the tissue parameters \(T_1\), \(T_2\) and \(M_{eq}\) from the measured MRI signal, which is the goal of quantitative MRI.</p>
+          </div>
           <p class="lead" style="margin-bottom: 6px;">Other interests are:</p>
           <ul class="research-list">
             <li>Bifurcation Theory in PDE</li>
@@ -1860,5 +1908,15 @@
       showTab(id);
     });
   </script>
+<script>
+  document.querySelectorAll('.eq-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var panel = document.getElementById(btn.getAttribute('aria-controls'));
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      panel.hidden = open;
+    });
+  });
+</script>
 </body>
 </html>
